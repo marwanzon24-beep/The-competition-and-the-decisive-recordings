@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Game Hub Ultimate</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  direction:rtl;
+  background: linear-gradient(270deg,#fff176,#64b5f6,#ff9800);
+  background-size:400% 400%;
+  animation:bg 8s ease infinite;
+}
+
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.container{max-width:420px;margin:auto;padding:15px}
+
+.card{
+  background:rgba(255,255,255,0.92);
+  padding:15px;
+  border-radius:18px;
+  margin-top:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+}
+
+input,button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:12px;
+  border:1px solid #ccc;
+}
+
+button{
+  background:#222;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+}
+
+.user{
+  background:#f5f5f5;
+  padding:10px;
+  border-radius:12px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <div class="card" id="login">
+    <h3>🎮 تسجيل دخول</h3>
+    <input id="name" placeholder="الاسم">
+    <input id="pass" type="password" placeholder="الباسورد">
+    <button onclick="login()">دخول</button>
+  </div>
+
+  <!-- PANEL -->
+  <div class="card" id="panel" style="display:none">
+
+    <h3 id="welcome"></h3>
+
+    <button onclick="addXP()">+10 XP</button>
+
+    <div id="me"></div>
+
+    <div id="admin" style="display:none">
+      <h4>👑 Admin Panel</h4>
+      <div id="users"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+let users = {
+  "Aya": {pass:"6678",xp:0,level:1,rank:"",daily:""},
+  "Habiba": {pass:"3342",xp:0,level:1,rank:"",daily:""},
+  "Yassin": {pass:"2217",xp:0,level:1,rank:"",daily:""},
+  "Marwan": {pass:"2234",xp:0,level:1,rank:"",daily:""},
+  "admin": {pass:"admin",xp:999,level:999,rank:"",daily:""}
+};
+
+let current=null;
+
+/* LOAD */
+function load(){
+  let d = localStorage.getItem("gameUltimate");
+  if(d) users = JSON.parse(d);
+}
+load();
+
+/* SAVE */
+function save(){
+  localStorage.setItem("gameUltimate",JSON.stringify(users));
+}
+
+/* LOGIN */
+function login(){
+
+  let n=document.getElementById("name").value.trim();
+  let p=document.getElementById("pass").value;
+
+  let found=null;
+
+  for(let k in users){
+    if(k.toLowerCase()===n.toLowerCase()){
+      found=k;
+      break;
+    }
+  }
+
+  if(found && users[found].pass===p){
+
+    current=found;
+
+    document.getElementById("login").style.display="none";
+    document.getElementById("panel").style.display="block";
+
+    document.getElementById("welcome").innerText="أهلاً "+found;
+
+    if(found==="admin"){
+      document.getElementById("admin").style.display="block";
+      render();
+    }
+
+    show();
+  } else {
+    alert("❌ بيانات غلط");
+  }
+}
+
+/* SHOW PLAYER */
+function show(){
+
+  let u = users[current];
+
+  document.getElementById("me").innerHTML = `
+    <div class="user">
+
+      ⭐ XP: ${u.xp}<br><br>
+
+      🏆 Level: <input value="${u.level}"
+      onchange="users[current].level=parseInt(this.value)">
+
+      <br><br>
+
+      🏅 ما هي رتبتك؟
+      <input value="${u.rank}"
+      onchange="users[current].rank=this.value">
+
+      <br><br>
+
+      📈 هل ارتقيت بالرتبة اليوم؟
+      <input value="${u.daily}"
+      onchange="users[current].daily=this.value">
+
+    </div>
+
+    <button onclick="save()">💾 حفظ</button>
+  `;
+}
+
+/* XP */
+function addXP(){
+  users[current].xp += 10;
+  show();
+  save();
+}
+
+/* ADMIN */
+function render(){
+  let html="";
+  for(let k in users){
+    html+=`
+      <div class="user">
+        ${k}<br>
+        XP: ${users[k].xp}<br>
+        Level:
+        <input value="${users[k].level}"
+        onchange="users['${k}'].level=parseInt(this.value)">
+        <br>
+        Rank:
+        <input value="${users[k].rank}"
+        onchange="users['${k}'].rank=this.value">
+        <br>
+        Daily:
+        <input value="${users[k].daily}"
+        onchange="users['${k}'].daily=this.value">
+      </div>
+    `;
+  }
+  document.getElementById("users").innerHTML=html;
+}
+
+</script>
+
+</body>
+  </html>
